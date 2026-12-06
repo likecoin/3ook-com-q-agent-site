@@ -3,6 +3,8 @@ import './shell.css';
 import './titles/q-agent/theme.css';
 import title from './titles/q-agent/title.json';
 import booksTsv from './titles/q-agent/books.tsv?raw';
+import episodesTsv from './titles/q-agent/episodes.tsv?raw';
+import castData from './titles/q-agent/cast.json';
 import stickers from '../public/titles/q-agent/stickers/stickers.json';
 import { renderSVG } from 'uqr';
 import { IC, svg, shelfSvg } from './icons';
@@ -128,34 +130,103 @@ function stickersTab(): string {
     </section>`;
 }
 
-// Facts checked against the EPUB text.
+// Facts checked against the EPUB text (see the wiki notes in the PR).
+const episodes = episodesTsv.trim().split('\n').map(l => {
+  const [vol, year, name] = l.split('\t');
+  return { vol: parseInt(vol), year, name };
+});
+
+type CastItem = { label: string; text: string; sub: string[] };
+const castItems = (items: CastItem[]) => `<ul class="qa-more">${items.map(i =>
+  `<li>${i.label ? `<b>${i.label}：</b>` : ''}${i.text}${i.sub.length ? `<ul>${i.sub.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>`;
+const castMore = (name: string) => {
+  const entry = castData.main.find(c => c.name === name);
+  return entry ? `<details class="qa-cast__more"><summary>更多<span class="qa-spoiler-tag">有劇透</span></summary>${castItems(entry.items)}</details>` : '';
+};
+// Supporting characters, in reading order.
+const castGroupOrder = ['阿Wing 的家人和師門', '組織裏的其他同伴', '其他配角', '主要對手'];
+const castGroups = castGroupOrder.map(t => castData.groups.find(g => g.title === t)).filter(g => g !== undefined);
+
+const cast: [string, string][] = [
+  ['阿Wing', '系列主角，也是敘述者。對外身分是攝影師，喜歡讀詩，每天早上要喝一盒紙包奶，常到九龍城的茶餐廳吃蛋撻、喝凍奶茶少甜。自言學武「博雜而不專精」：太極、八卦柔身掌、輕功「梯雲縱」、彈指神通、大力鷹爪都會，暗器是阿漆教的，阿漆用飛刀，他用流星鏢。'],
+  ['阿漆', '阿Wing 的小學同學和師兄弟，也是引薦他入行的人。以飛刀為武器，擲刀前總會先摸一下鬢腳。志願是做一個成功的「豬肉佬」。'],
+  ['露絲', '第 3 集以記者身分登場，後來加入組織，成為「情報組的皇牌」，擅長電腦和駭客技術。'],
+  ['真生', '阿Wing 的小學同學，前警務人員。第 6 集重遇阿Wing，後來成為他的女朋友。作者說：「真生甫出場，已是光彩照人……阿Wing、作者、讀者都愛上她。」'],
+  ['M', '阿Wing 的上司，辦公室在十八樓，掛着「難得糊塗」的字畫。阿Wing 形容他「有功上司領，有黑鍋下屬揹」。'],
+  ['Ada', 'M 的「美艷秘書」，一直追求阿Wing。第 9 集 M 硬把她塞給阿Wing，兩人扮新婚夫婦，參加蜜月旅行團到南韓。'],
+  ['阿Ken', '「組織裏最胖、最資深的特工」，愛說笑話，貪生怕死。第 44 集臥底做便利店店長。'],
+  ['金大芝', '第 9 集登場的北韓特工，綽號「辣手毒魔」，擅長用毒，也用蜈蚣、蛇等毒蟲作武器。阿Wing 叫她「我的死對頭」。'],
+  ['R', '第 12 集起暫代 M 領導阿Wing 那一組。'],
+];
+
+const awards = [
+  '第 13 集《鴉殺》獲第四屆全國偵探小說最佳懸疑獎，並曾改編成舞台劇',
+  '2003 年香港教育城「十本好讀」，系列有三本入選前十名',
+  '第 29 集《暗域狙擊》獲第十二屆香港中文文學雙年獎（兒童少年文學組）',
+  '第 32 集《奪寶殺機》獲第六屆全國偵探小說大賽三等獎',
+  '第 35 集《元朗故事》獲第二十八屆中學生好書龍虎榜「十本好書」，梁科慶同屆獲選「中學生最喜愛作家」',
+  '2019 年香港書展以推理及科幻為主題，梁科慶入選主題年度作家',
+];
+
 function introTab(): string {
+  const years = [...new Set(episodes.map(e => e.year))];
   return `
     <section class="section">
-      <div class="qa-agent">
-        <img src="${base}/art/hero-7-9.webp" alt="" />
+      <div class="qa-agent qa-agent--sticker">
+        <img src="${base}/stickers/s18.webp" alt="" />
         <h3>阿Wing</h3>
         <p>戴眼鏡、喜歡讀詩，每天早上必飲一盒紙包奶。</p>
         <span class="tag">特工</span><span class="tag">讀詩</span><span class="tag">紙包奶</span>
       </div>
       <blockquote class="qa-quote">「比張達明英俊，較黎明遜色少許。」<cite>—— 阿Wing 說自己的樣貌</cite></blockquote>
-      <div class="qa-stats">
-        <div class="qa-stat"><b>1998</b><span>第 1 集出版</span></div>
-        <div class="qa-stat"><b>44</b><span>集全套</span></div>
-        <div class="qa-stat"><b>20+</b><span>年任務</span></div>
-      </div>
     </section>
     <section class="section">
       <h2 class="t-h2 qa-h" style="margin:0 0 8px">阿Wing 是誰？</h2>
-      <p class="t-body">《Q版特工》第 1 集在 1998 年出版。梁科慶說，最初的靈感部分來自 007。第一個任務，阿Wing 扮成送外賣的夥計，把一塊化石放進印着「鴻記茶餐廳」的膠袋，站在海底隧道口等巴士。</p>
+      <p class="t-body">阿Wing 隸屬「一個由多國政府協議產生的組織」，是「特別職務工作員，簡稱特工」。故事由他以第一人稱敘述，有推理，也有少許科幻，更有很多香港日常：茶餐廳、紙包奶、九龍城的街道。梁科慶說，最初的靈感部分來自 007：「James Bond可以長青，阿Wing為何不可？」</p>
+      <p class="t-body">第一個任務，阿Wing 扮成送外賣的夥計，把一塊化石放進印着「鴻記茶餐廳」的膠袋，站在海底隧道口等巴士。</p>
+    </section>
+    <section class="section">
+      <h2 class="t-h2 qa-h" style="margin:0 0 12px">主要人物</h2>
+      <p class="qa-spoiler">⚠️ 爆雷警告：「更多」和下面的人物資料，寫到不少後來集數的情節。未看完全套的話，可以先跳過。</p>
+      <ul class="qa-cast">${cast.map(([n, d]) => `<li><b>${n}</b><p>${d}</p>${castMore(n)}</li>`).join('')}</ul>
+      ${castGroups.map(g => `
+      <details class="qa-eps">
+        <summary>${g.title}<span class="qa-spoiler-tag">有劇透</span></summary>
+        <ul class="qa-people">${g.people.map(c => `<li><b>${c.name}</b>${castItems(c.items)}</li>`).join('')}</ul>
+      </details>`).join('')}
+    </section>
+    <section class="section">
+      <h2 class="t-h2 qa-h" style="margin:0 0 12px">出版年曆表</h2>
+      <ol class="qa-timeline">${years.map(y => `
+        <li><span class="qa-timeline__year">${y}</span><span>${episodes.filter(e => e.year === y).map(e => `<span class="qa-timeline__ep"><b>${e.vol}</b>${e.name}</span>`).join('')}</span></li>`).join('')}
+      </ol>
+    </section>
+    <section class="section">
+      <h2 class="t-h2 qa-h" style="margin:0 0 8px">神秘的組織</h2>
+      <p class="t-body">書中從來沒有寫出組織的名字，只知道它「不受任何政府管轄，卻為各國效力」。據點遍布日內瓦、費城、開羅和曼谷；任務有時用電話派，有時用光碟，甚至用信鴿。科研部門的發明包括手錶暗格裏的解毒劑 V38、錄影眼鏡、唇膏飛針，還有一個月後就變成白紙的特製護照。</p>
+    </section>
+    <section class="section">
+      <h2 class="t-h2 qa-h" style="margin:0 0 8px">由六個短篇開始</h2>
+      <p class="t-body">突破出版社的編輯最初想出一本從科學角度探討信仰的書，讀者是中學生。梁科慶選了化石、飛碟教會、裹屍布、吸血殭屍等六個題材，後來覺得「與其一本正經地說道理，倒不如以故事形式包裝」，寫成六個特工短篇，就是第 1 集《極度任務》。</p>
+      <p class="t-body">「阿Wing」原是作者一位舊上司的花名。作者從他身上取了三個特點：戴眼鏡、間歇性糊塗、心地善良。系列最初在《突破少年》月刊連載，頭幾集各自獨立；到第 6 集真生登場，故事開始有了長線。作者說：「我已沒法控制阿Wing，其他小說人物亦相繼失控。」</p>
+    </section>
+    <section class="section">
+      <h2 class="t-h2 qa-h" style="margin:0 0 8px">每集都有詩</h2>
+      <p class="t-body">阿Wing 喜歡讀詩，書中引過洛夫、北島、余光中、徐志摩、鄭愁予。梁科慶說，他故意在小說裏放新詩，因為小朋友不會自己去拿詩集。</p>
+    </section>
+    <section class="section">
+      <h2 class="t-h2 qa-h" style="margin:0 0 8px">書外的故事</h2>
+      <p class="t-body"><b>阿Wing 戒了煙酒。</b>頭一兩集的阿Wing 會喝啤酒，也想抽煙。後來梁科慶到中學演講，發現真的有許多小朋友在讀，於是讓阿Wing 戒了煙酒。</p>
+      <p class="t-body"><b>人物都有原型。</b>第 31 集《死亡拍賣會》的人物全部取材自梁科慶的中學同學，Ada 等角色也有身邊朋友的影子。他說，角色會隨故事成長，慢慢脫離原型。</p>
+      <p class="t-body"><b>一個不再偷東西的少年。</b>梁科慶在圖書館工作時，有個中學生來找他，說讀了他的書以後不再偷東西。書裏其實沒有直接教人不要偷東西。這個少年長大後在青年中心工作，用自己的經歷幫助邊緣青年。梁科慶說，寫作能寫到這樣，他覺得無憾。</p>
     </section>
     <section class="section">
       <h2 class="t-h2 qa-h" style="margin:0 0 8px">去過的地方</h2>
       <p class="t-body">二十多年來，阿Wing 到過百慕達三角、北韓、太空站，也在元朗的密林被殺手追殺，在便利店當大夜班臥底。</p>
     </section>
     <section class="section">
-      <h2 class="t-h2 qa-h" style="margin:0 0 8px">借到「甩皮甩骨」的一套書</h2>
-      <p class="t-body">梁科慶在合訂本的總序裏記下：有一段日子，一至二十集成為絕版書；學校圖書館的老師告訴他，許多舊書「甩皮甩骨」，補無可補。梁科慶在香港公共圖書館工作了二十五年；第 29 集《暗域狙擊》獲香港中文文學雙年獎（兒童少年文學組）。</p>
+      <h2 class="t-h2 qa-h" style="margin:0 0 12px">獎項</h2>
+      <ul class="qa-awards">${awards.map(a => `<li>${a}</li>`).join('')}</ul>
     </section>
     <div class="qa-endcta">
       <p>頭 12 集是四本合冊<br>從合冊 Volume 1–3 開始</p>

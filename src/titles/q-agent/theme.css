@@ -104,18 +104,53 @@
 .qa-quote::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 2px 2px 0; background: var(--theme-accent); }
 .qa-quote cite { display: block; margin-top: 6px; font-size: 12px; font-style: normal; font-weight: 400; color: var(--theme-accent-ink); opacity: .8; }
 
-/* 數字卡（介紹頁） */
-.qa-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.qa-stat { padding: 12px 8px; text-align: center; border-radius: var(--radius-card); background: var(--theme-ink); color: #fff; }
-.qa-stat b { display: block; font-size: 22px; line-height: 28px; font-weight: 800; color: var(--theme-accent); letter-spacing: .02em; }
-.qa-stat span { font-size: 12px; line-height: 16px; color: var(--theme-on-ink-muted); }
-
 /* 主角卡（介紹頁） */
 .qa-agent { position: relative; overflow: hidden; min-height: 200px; padding: 16px; padding-right: 46%; border-radius: var(--radius-card); background: linear-gradient(150deg, var(--theme-ink-2), var(--theme-ink)); color: #fff; }
 .qa-agent img { position: absolute; right: -14px; bottom: -40px; height: 260px; width: auto; max-width: none; }
 .qa-agent h3 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: .06em; }
 .qa-agent p { margin: 6px 0 0; font-size: 13px; line-height: 21px; color: var(--theme-on-ink-muted); letter-spacing: .03em; }
+.qa-agent--sticker { min-height: 160px; padding-right: 42%; }
+.qa-agent--sticker img { right: 4px; top: 50%; bottom: auto; height: auto; width: 40%; max-width: 180px; transform: translateY(-50%); filter: drop-shadow(0 4px 10px rgb(0 0 0 / .35)); }
 .qa-agent .tag { display: inline-block; margin: 8px 4px 0 0; padding: 0 8px; height: 22px; line-height: 22px; border-radius: 999px; font-size: 12px; background: rgb(233 196 106 / .18); color: var(--theme-accent); }
+
+/* 主要人物（介紹頁） */
+.qa-cast { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.qa-cast > li { padding: 12px 14px; border-radius: var(--radius-card); background: var(--ui-bg); box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
+.qa-cast > li > b { font-size: 15px; line-height: 22px; color: var(--ui-text-highlighted); }
+.qa-cast > li > b::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 8px 2px 0; border-radius: 50%; background: var(--theme-accent); }
+.qa-cast > li > p { margin: 4px 0 0; font-size: 14px; line-height: 22px; color: var(--ui-text); }
+
+.qa-cast__more { margin-top: 6px; }
+.qa-cast__more summary { font-size: 13px; font-weight: 600; color: var(--theme-accent-ink); cursor: pointer; }
+.qa-more { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 21px; color: var(--ui-text-toned); }
+.qa-more li + li { margin-top: 4px; }
+.qa-more b { font-size: 13px; color: var(--ui-text-highlighted); }
+.qa-more b::before { content: none; }
+.qa-more ul { margin: 4px 0 0; padding-left: 16px; }
+.qa-cast + .qa-eps { margin-top: 12px; }
+.qa-people { list-style: none; margin: 0; padding: 0 14px 8px; }
+.qa-people > li { padding: 10px 0; border-top: 1px solid var(--ui-border); }
+.qa-people > li > b { font-size: 14px; color: var(--ui-text-highlighted); }
+
+.qa-eps { margin-bottom: 8px; border-radius: var(--radius-card); background: var(--ui-bg); overflow: hidden; }
+.qa-eps summary { padding: 12px 14px; font-size: 15px; font-weight: 700; color: var(--ui-text-highlighted); cursor: pointer; }
+
+/* 爆雷警告（介紹頁） */
+.qa-spoiler { margin: 0 0 12px; padding: 10px 12px; border-radius: var(--radius-card); background: #fdecea; color: #8a1c13; font-size: 13px; line-height: 20px; }
+.qa-spoiler-tag { display: inline-block; margin-left: 8px; padding: 0 6px; border-radius: 4px; background: #fdecea; color: #8a1c13; font-size: 11px; font-weight: 600; line-height: 18px; vertical-align: 1px; }
+
+/* 出版年表（介紹頁） */
+.qa-timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--theme-accent); }
+.qa-timeline li { position: relative; display: flex; gap: 12px; padding: 6px 0 6px 16px; }
+.qa-timeline li::before { content: ""; position: absolute; left: -6px; top: 13px; width: 10px; height: 10px; border-radius: 50%; background: var(--theme-ink); border: 2px solid var(--theme-accent); }
+.qa-timeline__year { flex: none; width: 40px; font-size: 14px; line-height: 24px; font-weight: 800; color: var(--theme-ink); }
+.qa-timeline__ep { display: inline-block; margin: 0 12px 2px 0; font-size: 14px; line-height: 24px; color: var(--ui-text-highlighted); }
+.qa-timeline__ep b { display: inline-block; min-width: 22px; margin-right: 4px; padding: 0 5px; height: 18px; line-height: 18px; border-radius: 4px; font-size: 11px; text-align: center; background: var(--theme-ink); color: var(--theme-accent); }
+
+/* 獎項（介紹頁） */
+.qa-awards { margin: 0; padding-left: 20px; font-size: 14px; line-height: 22px; color: var(--ui-text); }
+.qa-awards li + li { margin-top: 6px; }
+.qa-awards li::marker { color: var(--theme-accent-ink); }
 
 /* 書目分段標題（合冊／單行本） */
 .qa-shelf-head { display: flex; align-items: baseline; gap: 8px; margin: 24px 0 12px; }
@@ -201,3 +236,6 @@
   .qa-banner__logo { right: -16px; bottom: 0; width: 112px; }
 }
 
+
+/* 介紹頁連續段落之間留空 */
+.section .t-body + .t-body { margin-top: 10px; }
