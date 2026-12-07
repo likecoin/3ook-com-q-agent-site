@@ -88,5 +88,65 @@
     "file": "s18.webp",
     "name": "讚",
     "emoji": "👍"
+  },
+  {
+    "file": "s19.webp",
+    "name": "你好",
+    "emoji": "👋"
+  },
+  {
+    "file": "s20.webp",
+    "name": "早安",
+    "emoji": "☕"
+  },
+  {
+    "file": "s21.webp",
+    "name": "瞓著",
+    "emoji": "😴"
+  },
+  {
+    "file": "s22.webp",
+    "name": "OK",
+    "emoji": "👌"
+  },
+  {
+    "file": "s23.webp",
+    "name": "飲啤酒",
+    "emoji": "🍺"
+  },
+  {
+    "file": "s24.webp",
+    "name": "死咗",
+    "emoji": "💀"
+  },
+  {
+    "file": "s25.webp",
+    "name": "收到",
+    "emoji": "🫡"
+  },
+  {
+    "file": "s26.webp",
+    "name": "無語掩面",
+    "emoji": "🤦"
+  },
+  {
+    "file": "s27.webp",
+    "name": "得意",
+    "emoji": "😏"
+  },
+  {
+    "file": "s28.webp",
+    "name": "驚呆",
+    "emoji": "😱"
+  },
+  {
+    "file": "s29.webp",
+    "name": "嬲",
+    "emoji": "😡"
+  },
+  {
+    "file": "s30.webp",
+    "name": "唔好意思",
+    "emoji": "🙇"
   }
 ]

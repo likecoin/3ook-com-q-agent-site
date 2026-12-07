@@ -1,4 +1,4 @@
-import './analytics';
+import { track } from './analytics';
 import './shell.css';
 import './titles/q-agent/theme.css';
 import title from './titles/q-agent/title.json';
@@ -11,6 +11,7 @@ import { IC, svg, shelfSvg } from './icons';
 
 type Sticker = { file: string; name: string; emoji: string };
 type Tab = 'stickers' | 'intro' | 'books';
+type Placement = 'card' | 'help';
 
 const root = import.meta.env.BASE_URL;
 const base = `${root}titles/${title.slug}`;
@@ -26,14 +27,15 @@ const singles = books.filter(b => !b.vol.includes('-'));
 
 // Library CTA runs until the end of libraryOpenUntil (HK time); afterwards it becomes a plain "read on 3ook" link.
 const libraryOpen = Date.now() < new Date(`${title.libraryOpenUntil}T23:59:59+08:00`).getTime();
-const utm = (url: string) => `${url}${url.includes('?') ? '&' : '?'}utm_source=q-agent-site&utm_medium=website&utm_campaign=${title.campaign}`;
+// utm_content names the link, so each button can be told apart down to the Android install referrer.
+const utm = (url: string, content: string) => `${url}${url.includes('?') ? '&' : '?'}utm_source=q-agent-site&utm_medium=website&utm_campaign=${title.campaign}&utm_content=${content}`;
 // Books stay readable through libraryOpenUntil (HK) and come down in the early hours of the next day.
 const off = new Date(`${title.libraryOpenUntil}T12:00:00+08:00`); off.setUTCDate(off.getUTCDate() + 1);
 const [mm, dd] = [off.getUTCMonth() + 1, off.getUTCDate()];
 const deadline = `${mm} 月 ${dd} 日凌晨下架`;
 const brand = `<img class="qa-3ook" src="${root}brand/3ook.svg" alt="3ook.com" />`;
-const ctaHref = libraryOpen ? utm('https://3ook.com/plus') : utm(title.seriesSearch);
-const bookHref = (id: string) => utm(`https://3ook.com/library/${id}`);
+const ctaHref = (content: string) => utm(libraryOpen ? 'https://3ook.com/plus' : title.seriesSearch, content);
+const bookHref = (id: string, content: string) => utm(`https://3ook.com/library/${id}`, content);
 
 const tabs: [Tab, string, string | null, string | null][] = [
   ['stickers', '貼紙', IC.stickerO, IC.sticker],
@@ -49,7 +51,7 @@ function chrome(): string {
       <div class="qa-sticky__title">${libraryOpen ? `《${title.name}》限時暢讀` : `《${title.name}》全套 44 集`}</div>
       ${libraryOpen ? `<div class="qa-sticky__date">${deadline}</div>` : ''}
     </div>
-    <a class="btn btn--on-dark btn--sm" href="${ctaHref}">${brand}${libraryOpen ? '成為圖書館會員' : '去讀'}</a>
+    <a class="btn btn--on-dark btn--sm" href="${ctaHref('cta-sticky')}">${brand}${libraryOpen ? '成為圖書館會員' : '去讀'}</a>
   </header>
   <section class="qa-banner"><div class="qa-banner__inner">
     <img class="qa-banner__hero" src="${base}/art/hero-q46.webp" alt="" />
@@ -60,9 +62,9 @@ function chrome(): string {
       <h1 class="qa-banner__title">全套 44 集<br><em>限時</em>暢讀</h1>
       <p class="qa-banner__sub">全套收錄在<br>3ook.com 圖書館</p>
       <span class="qa-deadline">${deadline}</span><br>
-      <a class="btn btn--on-dark qa-banner__cta" id="cta" href="${ctaHref}">${brand}成為圖書館會員${svg(IC.arrow)}</a>` : `
+      <a class="btn btn--on-dark qa-banner__cta" id="cta" href="${ctaHref('cta-banner')}">${brand}成為圖書館會員${svg(IC.arrow)}</a>` : `
       <h1 class="qa-banner__title">全套 44 集</h1>
-      <a class="btn btn--on-dark qa-banner__cta" id="cta" href="${ctaHref}">${brand}在 3ook.com 讀${svg(IC.arrow)}</a>`}
+      <a class="btn btn--on-dark qa-banner__cta" id="cta" href="${ctaHref('cta-banner')}">${brand}在 3ook.com 讀${svg(IC.arrow)}</a>`}
     </div>
     <img class="qa-banner__logo" src="${base}/art/logo.webp" alt="${title.name}" />
   </div></section>
@@ -71,26 +73,26 @@ function chrome(): string {
   ${helpDialog('wa-help', '如何加入 WhatsApp 貼紙', `
     <ol class="qa-steps t-sm">
       <li>按「加入 WhatsApp」，會打開 3ook.com App</li>
-      <li>未安裝 App 的話，會先前往 <a href="${utm('https://3ook.com/app')}" target="_blank" rel="noopener">App Store／Google Play</a>；安裝後返回此頁再按一次</li>
+      <li>未安裝 App 的話，會先前往 <a href="${utm('https://3ook.com/app', 'sticker-app-link')}" target="_blank" rel="noopener">App Store／Google Play</a>；安裝後返回此頁再按一次</li>
       <li>WhatsApp 會問是否加入貼紙，按「加入」</li>
     </ol>
     <div class="qa-qr"><img class="qa-qr__code" src="${waQR}" alt="加入 WhatsApp 貼紙的 QR code" /><p class="t-xs">用電腦看？用手機掃描這個 QR code。</p></div>
-    ${waButton}`)}
+    ${waButton('help')}`)}
   ${helpDialog('signal-help', '如何加入 Signal 貼紙', `
     <p class="qa-steps t-sm" style="padding:0">Signal 會打開，按「安裝」，整套貼紙就加好。</p>
-    ${signalButton}`)}`;
+    ${signalButton('help')}`)}`;
 }
 
 // WhatsApp only takes animated packs from an app, so the button hands the pack to the 3ook.com app:
 // the link opens the app (or its store page when missing), and the app adds the pack without any sticker UI.
 // Desktop readers get a QR code to scan with their phone.
-const wa = utm(`https://3ook.com/account?sticker_whatsapp=${title.sticker.whatsappPack}`);
-const waButton = `<a class="btn btn--block" href="${wa}">${svg(IC.sticker)}加入 WhatsApp</a>`;
+const wa = (content: string) => utm(`https://3ook.com/account?sticker_whatsapp=${title.sticker.whatsappPack}`, content);
+const waButton = (placement: Placement) => `<a class="btn btn--block" data-sticker="whatsapp" data-placement="${placement}" href="${wa(`sticker-whatsapp-${placement}`)}">${svg(IC.sticker)}加入 WhatsApp</a>`;
 const { signalPack } = title.sticker;
-const signalButton = signalPack
-  ? `<a class="btn btn--block" href="${signalPack}">一按加入整套</a>`
+const signalButton = (placement: Placement) => signalPack
+  ? `<a class="btn btn--block" data-sticker="signal" data-placement="${placement}" href="${signalPack}">一按加入整套</a>`
   : '<span class="btn btn--ghost btn--block btn--disabled">一按加入整套（準備中）</span>';
-const waQR = `data:image/svg+xml,${encodeURIComponent(renderSVG(wa, { border: 2 }))}`;
+const waQR = `data:image/svg+xml,${encodeURIComponent(renderSVG(wa('sticker-whatsapp-qr'), { border: 2 }))}`;
 
 function helpDialog(id: string, heading: string, body: string): string {
   return `
@@ -111,11 +113,11 @@ function stickersTab(): string {
       <div class="qa-get-row">
         <div class="card qa-get">
           <div class="qa-get__head"><span class="qa-get__badge wa">WhatsApp</span>${helpButton('wa-help')}</div>
-          ${waButton}
+          ${waButton('card')}
         </div>
         <div class="card qa-get">
           <div class="qa-get__head"><span class="qa-get__badge signal">Signal</span>${helpButton('signal-help')}</div>
-          ${signalButton}
+          ${signalButton('card')}
         </div>
       </div>
     </section>
@@ -230,13 +232,13 @@ function introTab(): string {
     </section>
     <div class="qa-endcta">
       <p>頭 12 集是四本合冊<br>從合冊 Volume 1–3 開始</p>
-      <a class="btn" href="${bookHref(omnibus[0].id)}">開始閱讀${svg(IC.arrow)}</a>
+      <a class="btn" href="${bookHref(omnibus[0].id, 'intro-read')}">開始閱讀${svg(IC.arrow)}</a>
     </div>`;
 }
 
 function booksTab(): string {
   const book = (b: typeof books[number]) => `
-    <a class="book" href="${bookHref(b.id)}">
+    <a class="book" href="${bookHref(b.id, 'booklist')}">
       <div style="position:relative"><img class="book__cover" src="${base}/covers/v${b.vol}.webp" alt="" loading="lazy" /><span class="qa-vol">${b.vol.replace('-', '–')}</span></div>
       <div class="book__title">${b.name}</div>
     </a>`;
@@ -263,6 +265,7 @@ function renderTab() {
     `<a class="tabbar__item" href="#${k}" ${k === tab ? 'aria-current="page"' : ''}>${o ? svg(k === tab ? f! : o) : shelfSvg}${label}</a>`).join('');
   document.getElementById('page')!.innerHTML = tab === 'stickers' ? stickersTab() : tab === 'intro' ? introTab() : booksTab();
   window.scrollTo(0, 0);
+  track('qagent_tab_view', { tab });
 }
 
 
@@ -279,6 +282,12 @@ new IntersectionObserver(([e]) => {
 // The help button is re-rendered with the tab, so its click is caught here.
 document.addEventListener('click', (e) => {
   const target = e.target as Element;
+  const sticker = target.closest<HTMLElement>('[data-sticker]');
+  if (sticker) track('qagent_sticker_click', {
+    channel: sticker.dataset.sticker!,
+    placement: sticker.dataset.placement!,
+    pack_id: title.sticker.whatsappPack,
+  });
   const opener = target.closest<HTMLElement>('[data-open-help]');
   if (opener) (document.getElementById(opener.dataset.openHelp!) as HTMLDialogElement).showModal();
   // A dialog has no padding of its own, so a click on it alone is a click on the backdrop.
