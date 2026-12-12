@@ -6,12 +6,14 @@ import booksTsv from './titles/q-agent/books.tsv?raw';
 import episodesTsv from './titles/q-agent/episodes.tsv?raw';
 import castData from './titles/q-agent/cast.json';
 import stickers from '../public/titles/q-agent/stickers/stickers.json';
+import festiveStickers from '../public/titles/q-agent/stickers/festive/stickers.json';
 import { renderSVG } from 'uqr';
 import { IC, svg, shelfSvg } from './icons';
 
 type Sticker = { file: string; name: string; emoji: string };
 type Tab = 'stickers' | 'intro' | 'books';
 type Placement = 'card' | 'help';
+type Pack = typeof title.stickerPacks[number] & { stickers: Sticker[] };
 
 const root = import.meta.env.BASE_URL;
 const base = `${root}titles/${title.slug}`;
@@ -70,29 +72,37 @@ function chrome(): string {
   </div></section>
   <main class="page" id="page"></main>
   <nav class="tabbar"><div class="tabbar__pill" id="tabs"></div></nav>
-  ${helpDialog('wa-help', '如何加入 WhatsApp 貼紙', `
-    <ol class="qa-steps t-sm">
-      <li>按「加入 WhatsApp」，會打開 3ook.com App</li>
-      <li>未安裝 App 的話，會先前往 <a href="${utm('https://3ook.com/app', 'sticker-app-link')}" target="_blank" rel="noopener">App Store／Google Play</a>；安裝後返回此頁再按一次</li>
-      <li>WhatsApp 會問是否加入貼紙，按「加入」</li>
-    </ol>
-    <div class="qa-qr"><img class="qa-qr__code" src="${waQR}" alt="加入 WhatsApp 貼紙的 QR code" /><p class="t-xs">用電腦看？用手機掃描這個 QR code。</p></div>
-    ${waButton('help')}`)}
-  ${helpDialog('signal-help', '如何加入 Signal 貼紙', `
-    <p class="qa-steps t-sm" style="padding:0">Signal 會打開，按「安裝」，整套貼紙就加好。</p>
-    ${signalButton('help')}`)}`;
+  ${packs.map(packDialogs).join('')}`;
 }
 
 // WhatsApp only takes animated packs from an app, so the button hands the pack to the 3ook.com app:
 // the link opens the app (or its store page when missing), and the app adds the pack without any sticker UI.
 // Desktop readers get a QR code to scan with their phone.
-const wa = (content: string) => utm(`https://3ook.com/account?sticker_whatsapp=${title.sticker.whatsappPack}`, content);
-const waButton = (placement: Placement) => `<a class="btn btn--block" data-sticker="whatsapp" data-placement="${placement}" href="${wa(`sticker-whatsapp-${placement}`)}">${svg(IC.sticker)}加入 WhatsApp</a>`;
-const { signalPack } = title.sticker;
-const signalButton = (placement: Placement) => signalPack
-  ? `<a class="btn btn--block" data-sticker="signal" data-placement="${placement}" href="${signalPack}">一按加入整套</a>`
+const packStickers: Record<string, Sticker[]> = { '': stickers, festive: festiveStickers };
+const packs: Pack[] = title.stickerPacks.map(p => ({ ...p, stickers: packStickers[p.id] }));
+// The first pack has no id, so its link names and dialog ids stay as they were.
+const packKey = (pack: Pack, name: string) => pack.id ? `${name}-${pack.id}` : name;
+const wa = (pack: Pack, placement: string) => utm(`https://3ook.com/account?sticker_whatsapp=${pack.whatsappPack}`, `${packKey(pack, 'sticker-whatsapp')}-${placement}`);
+const waButton = (pack: Pack, placement: Placement) => `<a class="btn btn--block" data-sticker="whatsapp" data-pack="${pack.whatsappPack}" data-placement="${placement}" href="${wa(pack, placement)}">${svg(IC.sticker)}加入 WhatsApp</a>`;
+const signalButton = (pack: Pack, placement: Placement) => pack.signalPack
+  ? `<a class="btn btn--block" data-sticker="signal" data-pack="${pack.whatsappPack}" data-placement="${placement}" href="${pack.signalPack}">一按加入整套</a>`
   : '<span class="btn btn--ghost btn--block btn--disabled">一按加入整套（準備中）</span>';
-const waQR = `data:image/svg+xml,${encodeURIComponent(renderSVG(wa('sticker-whatsapp-qr'), { border: 2 }))}`;
+const waQR = (pack: Pack) => `data:image/svg+xml,${encodeURIComponent(renderSVG(wa(pack, 'qr'), { border: 2 }))}`;
+
+function packDialogs(pack: Pack): string {
+  return `
+  ${helpDialog(packKey(pack, 'wa-help'), '如何加入 WhatsApp 貼紙', `
+    <ol class="qa-steps t-sm">
+      <li>按「加入 WhatsApp」，會打開 3ook.com App</li>
+      <li>未安裝 App 的話，會先前往 <a href="${utm('https://3ook.com/app', 'sticker-app-link')}" target="_blank" rel="noopener">App Store／Google Play</a>；安裝後返回此頁再按一次</li>
+      <li>WhatsApp 會問是否加入貼紙，按「加入」</li>
+    </ol>
+    <div class="qa-qr"><img class="qa-qr__code" src="${waQR(pack)}" alt="加入 WhatsApp 貼紙的 QR code" /><p class="t-xs">用電腦看？用手機掃描這個 QR code。</p></div>
+    ${waButton(pack, 'help')}`)}
+  ${helpDialog(packKey(pack, 'signal-help'), '如何加入 Signal 貼紙', `
+    <p class="qa-steps t-sm" style="padding:0">Signal 會打開，按「安裝」，整套貼紙就加好。</p>
+    ${signalButton(pack, 'help')}`)}`;
+}
 
 function helpDialog(id: string, heading: string, body: string): string {
   return `
@@ -105,31 +115,32 @@ function helpDialog(id: string, heading: string, body: string): string {
 }
 const helpButton = (id: string) => `<button class="btn btn--ghost btn--xs" type="button" data-open-help="${id}">使用說明</button>`;
 
+// Install buttons for every pack come first, then the pictures, so no pack is buried under another.
 function stickersTab(): string {
-  const st = stickers as Sticker[];
-  return `
+  return packs.map(pack => `
     <section class="section">
-      <div class="section__head"><h2 class="t-h2 qa-h" style="margin:0">阿Wing 貼紙</h2><span class="t-xs">${st.length} 張・免費・會動</span></div>
+      <div class="section__head"><h2 class="t-h2 qa-h" style="margin:0">${pack.heading}</h2><span class="t-xs">${pack.stickers.length} 張・免費・會動</span></div>
       <div class="qa-get-row">
         <div class="card qa-get">
-          <div class="qa-get__head"><span class="qa-get__badge wa">WhatsApp</span>${helpButton('wa-help')}</div>
-          ${waButton('card')}
+          <div class="qa-get__head"><span class="qa-get__badge wa">WhatsApp</span>${helpButton(packKey(pack, 'wa-help'))}</div>
+          ${waButton(pack, 'card')}
         </div>
         <div class="card qa-get">
-          <div class="qa-get__head"><span class="qa-get__badge signal">Signal</span>${helpButton('signal-help')}</div>
-          ${signalButton('card')}
+          <div class="qa-get__head"><span class="qa-get__badge signal">Signal</span>${helpButton(packKey(pack, 'signal-help'))}</div>
+          ${signalButton(pack, 'card')}
         </div>
       </div>
-    </section>
-    <section class="section" style="padding-top:16px">
+    </section>`).join('') + packs.map(pack => `
+    <section class="section">
+      <h2 class="t-h2 qa-h" style="margin:0 0 12px">${pack.heading}預覽</h2>
       <div class="qa-grid" style="gap:10px">
-        ${st.map(s => `
+        ${pack.stickers.map(s => `
         <figure class="card qa-sticker" style="margin:0">
           <div class="qa-sticker__img"><img src="${base}/stickers/${s.file}" alt="${s.name}" loading="lazy" /></div>
           <figcaption class="qa-sticker__name">${s.name}</figcaption>
         </figure>`).join('')}
       </div>
-    </section>`;
+    </section>`).join('');
 }
 
 // Facts checked against the EPUB text (see the wiki notes in the PR).
@@ -286,7 +297,7 @@ document.addEventListener('click', (e) => {
   if (sticker) track('qagent_sticker_click', {
     channel: sticker.dataset.sticker!,
     placement: sticker.dataset.placement!,
-    pack_id: title.sticker.whatsappPack,
+    pack_id: sticker.dataset.pack!,
   });
   const opener = target.closest<HTMLElement>('[data-open-help]');
   if (opener) (document.getElementById(opener.dataset.openHelp!) as HTMLDialogElement).showModal();
