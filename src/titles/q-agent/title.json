@@ -9,6 +9,11 @@
   "stickerPacks": [
     {
       "id": "festive",
+      "path": "festive",
+      "shareTitle": "《Q版特工》節日篇大頭貼",
+      "shareDescription": "30 張會動的節日大頭貼，免費加入 WhatsApp 和 Signal。",
+      "shareImage": "og-festive.jpg",
+      "shareImageAlt": "《Q版特工》「聖誕帽」貼紙",
       "name": "節日篇",
       "cover": "festive/f07.webp",
       "whatsappPack": "q-agent-festive",
@@ -16,6 +21,11 @@
     },
     {
       "id": "",
+      "path": "daily",
+      "shareTitle": "《Q版特工》阿Wing 日常篇大頭貼",
+      "shareDescription": "30 張會動的阿Wing 大頭貼，免費加入 WhatsApp 和 Signal。",
+      "shareImage": "og.jpg",
+      "shareImageAlt": "《Q版特工》「讚」貼紙",
       "name": "阿Wing 日常篇",
       "cover": "s18.webp",
       "whatsappPack": "q-agent",

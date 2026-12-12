@@ -15,7 +15,8 @@ type Tab = 'stickers' | 'intro' | 'books';
 type Placement = 'card' | 'help';
 type Pack = typeof title.stickerPacks[number] & { stickers: Sticker[] };
 
-const root = import.meta.env.BASE_URL;
+// Absolute, because choosing a pack changes the address and relative image paths would follow it.
+const root = new URL(document.documentElement.dataset.root ?? import.meta.env.BASE_URL, location.href).href;
 const base = `${root}titles/${title.slug}`;
 const app = document.getElementById('app')!;
 
@@ -116,9 +117,9 @@ function helpDialog(id: string, heading: string, body: string): string {
 const helpButton = (id: string) => `<button class="btn btn--ghost btn--xs" type="button" data-open-help="${id}">使用說明</button>`;
 
 // One pack shows at a time, so adding packs lengthens the picker, not the page.
-// ?pack=<WhatsApp pack id> opens the page on that pack, for links in emails and posts.
-const packParam = new URLSearchParams(location.search).get('pack');
-let currentPack = packs.find(p => p.whatsappPack === packParam) ?? packs[0];
+// Each pack has its own page (/festive/, /daily/; see vite.config.ts) to share, with its own link preview.
+const packURL = (pack: Pack) => new URL(`${pack.path}/`, root).href;
+let currentPack = packs.find(p => p.path === document.documentElement.dataset.pack) ?? packs[0];
 
 function packPicker(): string {
   return `
@@ -140,7 +141,7 @@ function stickersTab(): string {
       ${packPicker()}
     </section>
     <section class="section" style="padding-top:16px">
-      <h2 class="t-h2 qa-h" style="margin:0">加入「${pack.name}」</h2>
+      <div class="section__head"><h2 class="t-h2 qa-h" style="margin:0">加入「${pack.name}」</h2><button class="btn btn--ghost btn--xs" type="button" data-share>${svg(IC.share)}<span aria-live="polite">分享這套</span></button></div>
       <div class="qa-get-row">
         <div class="card qa-get">
           <div class="qa-get__head"><span class="qa-get__badge wa">WhatsApp</span>${helpButton(packKey(pack, 'wa-help'))}</div>
@@ -165,13 +166,31 @@ function stickersTab(): string {
 
 function selectPack(id: string) {
   currentPack = packs.find(p => p.whatsappPack === id) ?? currentPack;
-  const url = new URL(location.href);
-  url.searchParams.set('pack', currentPack.whatsappPack);
-  history.replaceState(null, '', url);
+  history.replaceState(null, '', packURL(currentPack));
+  document.title = currentPack.shareTitle;
   const scrolled = document.querySelector('.qa-packs')?.scrollLeft ?? 0;
   document.getElementById('page')!.innerHTML = stickersTab();
   document.querySelector('.qa-packs')!.scrollLeft = scrolled;
   document.querySelector<HTMLElement>(`[data-select-pack="${currentPack.whatsappPack}"]`)!.focus({ preventScroll: true });
+}
+
+async function sharePack(button: HTMLElement) {
+  const pack = currentPack;
+  const url = packURL(pack);
+  track('qagent_pack_share', { pack_id: pack.whatsappPack });
+  // Phones get the share sheet; computers copy the link.
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    await navigator.share({ title: pack.shareTitle, url }).catch(() => {});
+    return;
+  }
+  const label = button.querySelector('span')!;
+  try {
+    await navigator.clipboard.writeText(url);
+    label.textContent = '已複製連結';
+    setTimeout(() => { label.textContent = '分享這套'; }, 2000);
+  } catch {
+    prompt('複製連結', url);
+  }
 }
 
 // Facts checked against the EPUB text (see the wiki notes in the PR).
@@ -332,6 +351,8 @@ document.addEventListener('click', (e) => {
   });
   const selected = target.closest<HTMLElement>('[data-select-pack]');
   if (selected) selectPack(selected.dataset.selectPack!);
+  const share = target.closest<HTMLElement>('[data-share]');
+  if (share) void sharePack(share);
   const opener = target.closest<HTMLElement>('[data-open-help]');
   if (opener) (document.getElementById(opener.dataset.openHelp!) as HTMLDialogElement).showModal();
   // A dialog has no padding of its own, so a click on it alone is a click on the backdrop.
@@ -340,3 +361,6 @@ document.addEventListener('click', (e) => {
 
 window.addEventListener('hashchange', renderTab);
 renderTab();
+// A shared pack may sit off the right edge of the picker.
+const selectedPack = document.querySelector<HTMLElement>('.qa-pack[aria-pressed="true"]');
+if (selectedPack) selectedPack.parentElement!.scrollLeft = selectedPack.offsetLeft - 16;
