@@ -9,13 +9,15 @@
   "stickerPacks": [
     {
       "id": "festive",
-      "heading": "節日篇貼紙",
+      "name": "節日篇",
+      "cover": "festive/f07.webp",
       "whatsappPack": "q-agent-festive",
       "signalPack": "https://signal.art/addstickers/#pack_id=133b0b87181a7f92a7ba407480cfe0bd&pack_key=eb194343f9d668854d4e6173a9d7fbf6fef21acd48110c7e699280d43e405f2f"
     },
     {
       "id": "",
-      "heading": "阿Wing 貼紙",
+      "name": "阿Wing 日常篇",
+      "cover": "s18.webp",
       "whatsappPack": "q-agent",
       "signalPack": "https://signal.art/addstickers/#pack_id=eb97f1f2379eb7541bf0e4d05a312f9a&pack_key=b2aeab396a39ff5695f7c49260b102d4f56d9d145aea44a3280bc928980389b2"
     }

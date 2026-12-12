@@ -173,6 +173,13 @@
 .qa-sticker__name { margin: 6px 0 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ui-text-highlighted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* WhatsApp、Signal 加入貼紙卡 */
+/* Pack picker: scrolls sideways once there are more packs than fit. */
+.qa-packs { display: flex; gap: 10px; margin: 12px -16px 0; padding: 2px 16px 6px; overflow-x: auto; scrollbar-width: none; }
+.qa-packs::-webkit-scrollbar { display: none; }
+.qa-pack { flex: 0 0 132px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px; border: 2px solid var(--ui-border); border-radius: 14px; background: #fff; font: inherit; cursor: pointer; }
+.qa-pack[aria-pressed="true"] { border-color: #131313; }
+.qa-pack img { width: 72px; height: 72px; object-fit: contain; }
+.qa-pack__name { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ui-text-highlighted); }
 .qa-get { padding: 14px; margin-top: 10px; }
 .qa-get__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .qa-get__badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: #fff; }

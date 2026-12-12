@@ -115,11 +115,32 @@ function helpDialog(id: string, heading: string, body: string): string {
 }
 const helpButton = (id: string) => `<button class="btn btn--ghost btn--xs" type="button" data-open-help="${id}">使用說明</button>`;
 
-// Install buttons for every pack come first, then the pictures, so no pack is buried under another.
+// One pack shows at a time, so adding packs lengthens the picker, not the page.
+// ?pack=<WhatsApp pack id> opens the page on that pack, for links in emails and posts.
+const packParam = new URLSearchParams(location.search).get('pack');
+let currentPack = packs.find(p => p.whatsappPack === packParam) ?? packs[0];
+
+function packPicker(): string {
+  return `
+      <div class="qa-packs" role="group" aria-label="選擇貼紙">
+        ${packs.map(p => `
+        <button class="qa-pack" type="button" data-select-pack="${p.whatsappPack}" aria-pressed="${p === currentPack}">
+          <img src="${base}/stickers/${p.cover}" alt="" />
+          <span class="qa-pack__name">${p.name}</span>
+          <span class="t-xs">${p.stickers.length} 張</span>
+        </button>`).join('')}
+      </div>`;
+}
+
 function stickersTab(): string {
-  return packs.map(pack => `
+  const pack = currentPack;
+  return `
     <section class="section">
-      <div class="section__head"><h2 class="t-h2 qa-h" style="margin:0">${pack.heading}</h2><span class="t-xs">${pack.stickers.length} 張・免費・會動</span></div>
+      <div class="section__head"><h2 class="t-h2 qa-h" style="margin:0">選一套貼紙</h2><span class="t-xs">免費・會動</span></div>
+      ${packPicker()}
+    </section>
+    <section class="section" style="padding-top:16px">
+      <h2 class="t-h2 qa-h" style="margin:0">加入「${pack.name}」</h2>
       <div class="qa-get-row">
         <div class="card qa-get">
           <div class="qa-get__head"><span class="qa-get__badge wa">WhatsApp</span>${helpButton(packKey(pack, 'wa-help'))}</div>
@@ -130,9 +151,8 @@ function stickersTab(): string {
           ${signalButton(pack, 'card')}
         </div>
       </div>
-    </section>`).join('') + packs.map(pack => `
-    <section class="section">
-      <h2 class="t-h2 qa-h" style="margin:0 0 12px">${pack.heading}預覽</h2>
+    </section>
+    <section class="section" style="padding-top:16px">
       <div class="qa-grid" style="gap:10px">
         ${pack.stickers.map(s => `
         <figure class="card qa-sticker" style="margin:0">
@@ -140,7 +160,18 @@ function stickersTab(): string {
           <figcaption class="qa-sticker__name">${s.name}</figcaption>
         </figure>`).join('')}
       </div>
-    </section>`).join('');
+    </section>`;
+}
+
+function selectPack(id: string) {
+  currentPack = packs.find(p => p.whatsappPack === id) ?? currentPack;
+  const url = new URL(location.href);
+  url.searchParams.set('pack', currentPack.whatsappPack);
+  history.replaceState(null, '', url);
+  const scrolled = document.querySelector('.qa-packs')?.scrollLeft ?? 0;
+  document.getElementById('page')!.innerHTML = stickersTab();
+  document.querySelector('.qa-packs')!.scrollLeft = scrolled;
+  document.querySelector<HTMLElement>(`[data-select-pack="${currentPack.whatsappPack}"]`)!.focus({ preventScroll: true });
 }
 
 // Facts checked against the EPUB text (see the wiki notes in the PR).
@@ -299,6 +330,8 @@ document.addEventListener('click', (e) => {
     placement: sticker.dataset.placement!,
     pack_id: sticker.dataset.pack!,
   });
+  const selected = target.closest<HTMLElement>('[data-select-pack]');
+  if (selected) selectPack(selected.dataset.selectPack!);
   const opener = target.closest<HTMLElement>('[data-open-help]');
   if (opener) (document.getElementById(opener.dataset.openHelp!) as HTMLDialogElement).showModal();
   // A dialog has no padding of its own, so a click on it alone is a click on the backdrop.
