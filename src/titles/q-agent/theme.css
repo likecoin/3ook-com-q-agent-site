@@ -155,7 +155,7 @@
 /* 書目分段標題（合冊／單行本） */
 .qa-shelf-head { display: flex; align-items: baseline; gap: 8px; margin: 24px 0 12px; }
 .qa-shelf-head .t-xs { margin-left: auto; }
-.qa-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 12px; }
+.qa-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 12px; }
 .qa-grid--2 { grid-template-columns: repeat(2, 1fr); gap: 20px 16px; }
 .qa-vol { position: absolute; left: 6px; top: 6px; padding: 0 6px; height: 20px; line-height: 20px; border-radius: 4px; font-size: 11px; font-weight: 700; background: var(--theme-ink); color: var(--theme-accent); }
 
